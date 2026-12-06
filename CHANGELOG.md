@@ -6,6 +6,24 @@ implementation; the line will not be called 1.0 until a second,
 independent implementation exists. Published schema files do not
 change in place — a change is a new version beside the old one.
 
+## 0.3.1 — 2026-12-07
+
+Documentation only — no contract change.
+
+- **The `meters` map is documented** (spec §5A). A run
+  surface may carry a `meters` section of its data model: a
+  map from a meter name (e.g. `elapsed`, `tokensIn`,
+  `tokensOut`, `cost`) to the per-instance `Meter` shape the
+  observability catalogue schema already defined, instead of
+  or alongside the singular `meter` section. Each entry
+  validates as a meter instance. The catalogue schema
+  permitted the map all along — it constrains the named
+  sections and leaves other data-model sections
+  unconstrained, and its meter definition is per-instance —
+  but §5A did not say so; now it does. The reference
+  implementation's composer emits a `meters` map on its run
+  surfaces.
+
 ## 0.3.0 — 2026-12-07
 
 Two new parts, both DRAFT: their files ship in this package

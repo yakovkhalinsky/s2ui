@@ -1,6 +1,6 @@
 # S2UI — Supervisor-to-UI
 
-**Status: public DRAFT, release 0.3.0 (7 Dec 2026).** The protocol
+**Status: public DRAFT, release 0.3.1 (7 Dec 2026).** The protocol
 line is **S2UI/1**; the repository releases are numbered 0.x until
 a second, independent implementation exists.
 
@@ -28,8 +28,10 @@ more drafts whose files ship before any implementation uses
 them: **RunDigest v1.1** (a structured cost field; the reference
 implementation still emits v1) and the **Beth observability
 catalogue** (five display-only components — Progress, RunTable,
-Meter, StatusTimeline, Sparkline — spec §5A). The spec says which is
-which, everywhere it matters. There is today exactly one producer
+Meter, StatusTimeline, Sparkline — spec §5A). Release 0.3.1 is
+documentation only: it documents the `meters` map in §5A, the
+map of named meter instances a run surface may carry. The spec
+says which is which, everywhere it matters. There is today exactly one producer
 and no built consumer; the status table in spec §2 is the truth,
 not the marketing.
 

@@ -1,6 +1,6 @@
 # S2UI/1 — Supervisor-to-UI
 
-**Status: public DRAFT, release 0.3.0 (7 Dec 2026).**
+**Status: public DRAFT, release 0.3.1 (7 Dec 2026).**
 This document is an original specification draft, published at
 https://yakov.khalinsky.com/s2ui/ with its source in the public
 `s2ui` repository. Implementation status is stated honestly in
@@ -331,6 +331,20 @@ Rules for surfaces using this catalogue:
   and a cost meter with no money object is not emitted at
   all. An absent cost renders as absent, never as zero.
 
+A run surface commonly carries several meters at once — a
+run has an elapsed time, token counts and perhaps a cost,
+and each is a separate meter. Instead of, or alongside, the
+singular `meter` section of the data model, a surface MAY
+carry a `meters` section: a map from a meter name to the
+per-instance meter shape the catalogue schema defines — for
+example `elapsed`, `tokensIn`, `tokensOut` and `cost` for
+one run. Each entry in the map is a meter instance, in
+whichever of the shape's two forms (value or money) it
+uses, and MUST validate against that shape. The map defines
+no new shape: it is the per-instance shape, repeated under
+names. The reference implementation's composer emits a
+`meters` map on its run surfaces.
+
 ---
 
 ## 6. Surfaces (DRAFT)
@@ -519,5 +533,6 @@ reference implementation's adoption of the public core (§4.3),
 and 0.1.3 removed references to that private implementation by
 name throughout the package; release 0.3.0 (7 Dec 2026) added
 RunDigest v1.1 (§4.4) and the Beth observability catalogue
-(§5A). No text is adapted from A2UI's
-documents.
+(§5A); release 0.3.1 the same day documented the `meters`
+map in §5A (documentation only, no contract change). No
+text is adapted from A2UI's documents.
