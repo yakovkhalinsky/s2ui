@@ -1,16 +1,15 @@
 # S2UI/1 — Supervisor-to-UI
 
-**Status: public DRAFT, release 0.3.1 (7 Dec 2026).**
+**Status: public DRAFT, release 0.3.2 (7 Dec 2026).**
 This document is an original specification draft, published at
 https://yakov.khalinsky.com/s2ui/ with its source in the public
 `s2ui` repository. Implementation status is stated honestly in
-§2: parts of S2UI/1 are running code (RunDigest v1 and the
-surface composer, in the reference supervisor; the command
-tools and the Beth layer above it, in the reference Beth
-service) and parts are still design only (the Beth catalogue
-file; and, new in release 0.3.0, RunDigest v1.1 and the Beth
-observability catalogue, whose files ship in this package
-before any implementation uses them).
+§2: parts of S2UI/1 are running code (RunDigest v1 and v1.1
+and the surface composer, in the reference supervisor; the
+command tools and the Beth layer above it, in the reference
+Beth service — whose own client also renders the observability
+catalogue of §5A) and one part is still design only (the Beth
+catalogue file).
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be
 read as in RFC 2119.
@@ -52,23 +51,24 @@ agent → screen; S2UI covers supervisor → screen.
 
 ---
 
-## 2. The four parts, and their status
+## 2. The parts, and their status
 
-S2UI/1 bundles four versioned parts:
+S2UI/1 bundles six versioned parts:
 
-| # | Part | Schema | Status (23 Nov 2026) |
+| # | Part | Schema | Status (7 Dec 2026) |
 |---|------|--------|----------------------|
-| 1 | RunDigest v1 | `schema/run-digest-v1.schema.json` | **Implemented.** Shipping in the reference implementation (its `list_run_digests` tool, and `supervisor_status` → `structuredContent.digest`), validated against real runs. |
-| 2 | Beth catalog v1 | `schema/beth-catalog-v1-draft.schema.json` | **DRAFT.** Defined in prose in the reference implementation's decision record; no catalogue file ships yet. The reference composer uses Basic Catalog components only (Text, Card, Column, List). |
+| 1 | RunDigest v1 | `schema/run-digest-v1.schema.json` | **Implemented.** Shipping in the reference implementation (its `list_run_digests` tool, and `supervisor_status` → `structuredContent.digest`), validated against real runs. The reference implementation's producer now emits v1.1 (part 5); v1 digests remain valid and consumers accept both versions (§4.4). |
+| 2 | Beth catalog v1 | `schema/beth-catalog-v1-draft.schema.json` | **DRAFT.** Defined in prose in the reference implementation's decision record; no catalogue file ships yet. The reference composer's v1 surfaces use Basic Catalog components only (Text, Card, Column, List). |
 | 3 | Command set | `schema/s2ui-command-v1-draft.schema.json` | **Implemented; envelope DRAFT.** The commands ship in the reference Beth layer as app-only MCP tools (plus model-visible `start_run`) over an audited command layer: per-run authorisation, a fresh-state check before acting, idempotency keys, an append-only audit log. The envelope schema remains draft. |
 | 4 | Surface lifecycle rules | `schema/s2ui-surface-v1-draft.schema.json` + §7–§8 | **Implemented in the reference supervisor.** Its state-reporting MCP tools return deterministically composed surfaces beside the digest. The surface *examples* in this package are real composer output (release 0.1.1; in 0.1.0 they were 0.9.1-style draft compositions — see the changelog). |
-| 5 | RunDigest v1.1 | `schema/run-digest-v1.1.schema.json` | **DRAFT.** A new schema beside v1 (the v1 schema is unchanged), adding the structured `tokens.cost` field and deprecating `tokens.costUsd` (§4.4). The reference implementation emits v1 today; its adoption of v1.1 is recorded when it lands, as v1's adoption was in §4.3. |
-| 6 | Beth observability catalog v1 | `catalogs/beth-observability/v1/catalog.json` + `schema/beth-observability-catalog-v1-draft.schema.json` | **DRAFT.** The catalogue file and the data-shape schema ship in this package (release 0.3.0). No composer or renderer in the reference implementation uses them yet. |
+| 5 | RunDigest v1.1 | `schema/run-digest-v1.1.schema.json` | **Implemented.** A new schema beside v1 (the v1 schema is unchanged), adding the structured `tokens.cost` field and deprecating `tokens.costUsd` (§4.4). The reference implementation emits v1.1 — `digestVersion: "1.1"`, `tokens.cost` — and its validators accept both versions. |
+| 6 | Beth observability catalog v1 | `catalogs/beth-observability/v1/catalog.json` + `schema/beth-observability-catalog-v1-draft.schema.json` | **Implemented in the reference implementation.** The catalogue file and the data-shape schema ship in this package (release 0.3.0). The reference implementation's supervisor-side composer emits surfaces using this catalogue, and the reference Beth layer's own client renders all five components (`Progress`, `RunTable`, `Meter`, `StatusTimeline`, `Sparkline`) on its client path; its MCP surfaces remain Basic-catalogue (§5A). |
 
-Anything in this spec that describes parts 2, 5 or 6 describes
+Anything in this spec that describes part 2 describes
 the **design contract**, not running behaviour. Conforming
-implementations MUST NOT claim those parts are live in the
-reference implementation until they are. Part 4's composer is
+implementations MUST NOT claim that part is live in the
+reference implementation until it is. Parts 5 and 6 are live
+in the reference implementation, as the table records. Part 4's composer is
 live in the reference supervisor; whether any given *host*
 renders its surfaces is host-dependent (see §8).
 
@@ -247,6 +247,12 @@ field. v1.1 differs from v1 in one place only:
 Consumers MUST accept both versions: prefer `cost`; when only
 `costUsd` is present (any v1 digest, and transition-era v1.1
 digests), map it to `{units: costUsd, currency: "USD"}`.
+
+Adoption: the reference implementation's producer emits v1.1
+digests, and its validators accept both `"1"` and `"1.1"` —
+the adoption this section anticipated when v1.1 shipped as a
+draft in release 0.3.0, recorded here as v1's adoption was in
+§4.3.
 
 ---
 
@@ -534,5 +540,8 @@ and 0.1.3 removed references to that private implementation by
 name throughout the package; release 0.3.0 (7 Dec 2026) added
 RunDigest v1.1 (§4.4) and the Beth observability catalogue
 (§5A); release 0.3.1 the same day documented the `meters`
-map in §5A (documentation only, no contract change). No
+map in §5A (documentation only, no contract change);
+release 0.3.2 the same day corrected the implementation-status
+record (§2, §4.4) to match the deployed observability
+programme (documentation only, no contract change). No
 text is adapted from A2UI's documents.

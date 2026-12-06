@@ -1,10 +1,43 @@
 # Changelog
 
 The protocol line is **S2UI/1**. Repository releases are numbered
-0.1.x while S2UI/1 is a draft with a single reference
+0.x while S2UI/1 is a draft with a single reference
 implementation; the line will not be called 1.0 until a second,
 independent implementation exists. Published schema files do not
 change in place — a change is a new version beside the old one.
+
+## 0.3.2 — 2026-12-07
+
+Documentation only — no contract change. This entry corrects
+the implementation-status record: the 0.3.0 entry below
+describes RunDigest v1.1 and the observability catalogue as
+shipping "before any implementation uses them", which was
+true when it was written and is left as history — it is no
+longer the current state, and the documents now say so.
+
+- **Spec §2.** The status table and the paragraph after it no
+  longer describe parts 5 and 6 as design-only. RunDigest
+  v1.1 is **Implemented**: the reference implementation emits
+  it (`digestVersion: "1.1"`, `tokens.cost`) and its
+  validators accept both versions; §4.4 gains the adoption
+  record. The observability catalogue is **Implemented in the
+  reference implementation**: its supervisor-side composer
+  emits surfaces using the catalogue, and the reference Beth
+  layer's own client renders all five components on its
+  client path, while its MCP surfaces remain Basic-catalogue.
+  Only the Beth catalogue file (part 2) remains design-only.
+- **README.** The honest summary records the same state: the
+  reference implementation emits v1.1, the observability
+  catalogue is implemented as above, and there is today one
+  producer and one built consumer (the reference Beth layer).
+  The examples-provenance note also catches up with 0.2.0:
+  the waiting-approval example is the package's real example
+  of an attention item.
+- **INSTALL.** The reference server's tools are described as
+  returning RunDigest v1.1 (v1 remains valid), and the
+  supervisor-implementer path names v1.1 beside v1.
+- **Site.** The homepage banner and status table record
+  release 0.3.2 and the two implemented parts.
 
 ## 0.3.1 — 2026-12-07
 

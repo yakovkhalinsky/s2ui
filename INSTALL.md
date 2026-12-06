@@ -1,6 +1,6 @@
 # Installing S2UI — by consumer
 
-**Status: public DRAFT, release 0.1.0.** Repository:
+**Status: public DRAFT, release 0.3.2 (7 Dec 2026).** Repository:
 https://github.com/yakovkhalinsky/s2ui — site:
 https://yakov.khalinsky.com/s2ui/. "Installing" means vendoring
 these files into your project, or pointing a tool at them. There
@@ -48,9 +48,10 @@ supervised runs (a supervisor running a team of agents on a task).
 **Connecting:** your MCP client connects to the supervisor's MCP
 server as usual. On the reference server, the relevant tools are
 `list_run_digests` (all runs) and `supervisor_status` (one run);
-both return RunDigest v1 as structured content **and** the
+both return RunDigest as structured content **and** the
 composed S2UI surface as an `application/a2ui+json` embedded
-resource (implemented). Whether your host *renders* the
+resource (implemented). The reference server emits RunDigest
+v1.1; v1 digests remain valid, and consumers accept both. Whether your host *renders* the
 surface is host-dependent — in testing, the Muse host rendered
 none of the A2UI/MCP Apps dialects natively for connector tool
 results, and the payload degraded gracefully to the digest. A host
@@ -63,10 +64,13 @@ that ignores the surface resource loses nothing.
 You run a system that supervises agent teams and you want it to
 speak S2UI. Three obligations:
 
-1. **Emit RunDigest v1.** Fold your run record + events into the
+1. **Emit RunDigest.** Fold your run record + events into the
    snapshot defined by `schema/run-digest-v1.schema.json` — the
    public core names (`subject`, `workUnits`, `digestVersion`…).
-   Every renderable state must be in the digest; attention items
+   RunDigest v1.1 (`schema/run-digest-v1.1.schema.json`) adds
+   the structured cost field; the reference implementation
+   emits v1.1, and consumers must accept both versions. Every
+   renderable state must be in the digest; attention items
    appear only while unresolved, with stable ids.
 2. **Expose the digests, with their surfaces.** All runs at once
    and per run, and embed the `application/a2ui+json` surface
@@ -84,6 +88,9 @@ speak S2UI. Three obligations:
 ```bash
 node tools/validate --schema schema/run-digest-v1.schema.json your-digest.json
 ```
+
+(For v1.1 digests, validate against
+`schema/run-digest-v1.1.schema.json` instead.)
 
 Your digests must validate for **every** run shape you can
 produce — running, waiting on a human, failed, done — not just

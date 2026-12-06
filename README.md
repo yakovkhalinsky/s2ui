@@ -1,6 +1,6 @@
 # S2UI — Supervisor-to-UI
 
-**Status: public DRAFT, release 0.3.1 (7 Dec 2026).** The protocol
+**Status: public DRAFT, release 0.3.2 (7 Dec 2026).** The protocol
 line is **S2UI/1**; the repository releases are numbered 0.x until
 a second, independent implementation exists.
 
@@ -22,18 +22,27 @@ One honest summary of what exists: **RunDigest v1 is running
 code**, and **the surface composer is running code** (the
 reference supervisor's state-reporting MCP tools return
 deterministically composed A2UI surfaces beside the digest).
-The Beth catalogue *file* and the command set are **specified here as
-drafts** and are not implemented yet. Release 0.3.0 adds two
-more drafts whose files ship before any implementation uses
-them: **RunDigest v1.1** (a structured cost field; the reference
-implementation still emits v1) and the **Beth observability
-catalogue** (five display-only components — Progress, RunTable,
-Meter, StatusTimeline, Sparkline — spec §5A). Release 0.3.1 is
-documentation only: it documents the `meters` map in §5A, the
-map of named meter instances a run surface may carry. The spec
-says which is which, everywhere it matters. There is today exactly one producer
-and no built consumer; the status table in spec §2 is the truth,
-not the marketing.
+The reference implementation now emits **RunDigest v1.1** —
+`digestVersion: "1.1"`, the structured `tokens.cost` field —
+and its validators accept both versions. The Beth catalogue
+*file* is **specified here as a draft** and is not implemented
+yet; the command set is implemented in the reference Beth
+layer, its envelope schema a draft. Release 0.3.0 added
+**RunDigest v1.1** (a structured cost field) and the **Beth
+observability catalogue** (five display-only components —
+Progress, RunTable, Meter, StatusTimeline, Sparkline — spec
+§5A); both are implemented in the reference implementation —
+its supervisor-side composer emits observability-catalogue
+surfaces, and the reference Beth layer's own client renders
+all five components on its client path (its MCP surfaces
+remain Basic-catalogue). Release 0.3.1 is documentation
+only: it documents the `meters` map in §5A, the map of named
+meter instances a run surface may carry. Release 0.3.2 is
+documentation only: it corrects this summary and spec §2 to
+record the implementation status above. The spec says which
+is which, everywhere it matters. There is today exactly one
+producer and one built consumer (the reference Beth layer);
+the status table in spec §2 is the truth, not the marketing.
 
 ## 10-minute quickstart
 
@@ -82,7 +91,7 @@ s2ui/
     S2UI-1.md          the spec (original prose, RFC 2119 keywords)
   schema/
     run-digest-v1.schema.json        the public core contract
-    run-digest-v1.1.schema.json      v1.1: structured cost field (DRAFT adoption)
+    run-digest-v1.1.schema.json      v1.1: structured cost field (emitted by the reference implementation)
     s2ui-surface-v1-draft.schema.json    DRAFT
     beth-catalog-v1-draft.schema.json    DRAFT
     beth-observability-catalog-v1-draft.schema.json   DRAFT: observability data shapes
@@ -124,17 +133,17 @@ old one.
 
 ## Examples provenance
 
-Both digests were taken live from the reference supervisor's
+The digests were taken live from the reference supervisor's
 `list_run_digests` on 23 Nov 2026 and transformed to the public
 core names by the mapping in spec §4.3. The paired surfaces are
 the reference composer's real output for the same runs,
 taken from `supervisor_status` the same day. For publication, local
 filesystem paths and private watch URLs were sanitised (the
 `subject` fields are descriptive, and `links.watchUrl` uses
-`example.invalid`). Both kept runs happen to be finished with a
-pass verdict — the kept set contains no running or
-waiting-on-a-human run, so this package has **no real example of
-an attention item yet** (see spec §11).
+`example.invalid`). The two kept runs happen to be finished with a
+pass verdict; the third example, `waiting-approval`, was
+captured while its run waited on the human — it is the
+package's real example of an attention item.
 
 ## Licence
 

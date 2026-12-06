@@ -39,7 +39,7 @@
 <main>
   <p class="eyebrow">A profile of A2UI 1.0</p>
   <h1>S2UI — Supervisor-to-UI</h1>
-  <p><span class="status">Public draft · release 0.3.1 · protocol line S2UI/1</span></p>
+  <p><span class="status">Public draft · release 0.3.2 · protocol line S2UI/1</span></p>
   <p class="lede">S2UI standardises how a <strong>supervisor</strong> — a system that runs a team of
   agents on a task, in stages, in work units, under a verdict, sometimes waiting on a human —
   publishes the state of its runs so that a user interface can render them, and how that
@@ -51,7 +51,7 @@
 
   <div class="cards">
     <div class="card"><h3><a href="spec.html">The specification</a></h3>
-      <p>S2UI-1.md — the four parts, the MCP embedding, versioning and conformance, in
+      <p>S2UI-1.md — the parts, the MCP embedding, versioning and conformance, in
       RFC 2119 language. <a href="spec/S2UI-1.md">Raw Markdown</a>.</p></div>
     <div class="card"><h3><a href="https://github.com/yakovkhalinsky/s2ui">Source repository</a></h3>
       <p>The public repo: spec, schemas, examples, validator and installation guides. MIT.</p></div>
@@ -59,11 +59,19 @@
       <p>Three consumer paths: MCP host / LLM agent, supervisor implementer, UI host.</p></div>
   </div>
 
-  <h2>The four parts, and their status</h2>
+  <h2>The parts, and their status</h2>
   <table>
     <tr><th>Part</th><th>Schema</th><th>Status</th></tr>
     <tr><td>RunDigest v1</td><td><a href="schema/run-digest-v1.schema.json">run-digest-v1.schema.json</a></td>
-      <td><span class="impl">Implemented</span> — shipping in the reference supervisor, validated against real runs.</td></tr>
+      <td><span class="impl">Implemented</span> — shipping in the reference supervisor, validated against real runs.
+      Its producer now emits v1.1; v1 digests remain valid.</td></tr>
+    <tr><td>RunDigest v1.1</td><td><a href="schema/run-digest-v1.1.schema.json">run-digest-v1.1.schema.json</a></td>
+      <td><span class="impl">Implemented</span> — the reference supervisor emits v1.1
+      (<code>digestVersion: "1.1"</code>, structured <code>tokens.cost</code>); its validators accept both versions.</td></tr>
+    <tr><td>Beth observability catalog v1</td><td><a href="schema/beth-observability-catalog-v1-draft.schema.json">beth-observability-catalog-v1-draft.schema.json</a></td>
+      <td><span class="impl">Implemented</span> — the reference supervisor's composer emits surfaces using the
+      catalogue, and the reference Beth layer's own client renders all five components on its client path;
+      its MCP surfaces remain Basic-catalogue.</td></tr>
     <tr><td>Surface lifecycle rules</td><td><a href="schema/s2ui-surface-v1-draft.schema.json">s2ui-surface-v1-draft.schema.json</a></td>
       <td><span class="impl">Implemented</span> — the reference supervisor's MCP tools return composed
       <code>application/a2ui+json</code> surfaces beside the digest. The examples below are its real output.</td></tr>
@@ -73,7 +81,8 @@
       <td><span class="draft">Draft</span> — idempotency-keyed commands, authorised server-side per run.</td></tr>
   </table>
   <p>Honest position: today there is exactly one producer (a private reference supervisor) and
-  no built consumer. The protocol line stays at 0.1.x until a second, independent implementation exists.</p>
+  one built consumer (the reference Beth layer). Repository releases are numbered 0.x until a
+  second, independent implementation exists.</p>
 
   <h2>Examples</h2>
   <ul>
