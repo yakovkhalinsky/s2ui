@@ -1,0 +1,75 @@
+{
+  "digestVersion": "1.1",
+  "runId": "run_cost_fixture_0001",
+  "subject": "Conformance fixture (synthetic): the structured cost field",
+  "taskSummary": "Synthetic digest exercising the cost fields of RunDigest v1 and v1.1; not a real run.",
+  "supervisorId": "supervisor",
+  "state": "done",
+  "stage": {
+    "index": 3,
+    "count": 4,
+    "name": "verify",
+    "role": "verifier"
+  },
+  "startedAt": "2026-12-07T00:00:00.000Z",
+  "elapsedSec": 754,
+  "updatedAt": "2026-12-07T00:12:34.000Z",
+  "agents": [
+    {
+      "name": "supervisor",
+      "role": "supervisor",
+      "state": "done"
+    }
+  ],
+  "workUnits": {
+    "total": 4,
+    "done": 3,
+    "failed": 1,
+    "items": [
+      {
+        "id": "W1",
+        "title": "First work unit",
+        "state": "verified",
+        "verdict": "pass"
+      },
+      {
+        "id": "W2",
+        "title": "Second work unit",
+        "state": "verified",
+        "verdict": "pass"
+      },
+      {
+        "id": "W3",
+        "title": "Third work unit",
+        "state": "verified",
+        "verdict": "pass"
+      },
+      {
+        "id": "W4",
+        "title": "Fourth work unit",
+        "state": "failed",
+        "verdict": "fail"
+      }
+    ]
+  },
+  "verdict": {
+    "outcome": "fail",
+    "summary": "One work unit failed",
+    "by": "verifier",
+    "at": "2026-12-07T00:12:30.000Z"
+  },
+  "attention": [],
+  "tokens": {
+    "input": 12000,
+    "output": 3400,
+    "cost": {
+      "units": 1.25,
+      "currency": "USD"
+    },
+    "costUsd": 1.25
+  },
+  "links": {
+    "watchUrl": "https://example.invalid/watch?run=run_cost_fixture_0001"
+  },
+  "seq": 42
+}

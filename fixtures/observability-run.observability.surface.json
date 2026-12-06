@@ -1,0 +1,120 @@
+[
+  {
+    "createSurface": {
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+        {
+          "child": "body",
+          "component": "Card",
+          "id": "root"
+        },
+        {
+          "children": [
+            "title",
+            "task",
+            "state",
+            "status_timeline",
+            "token_sparkline"
+          ],
+          "component": "Column",
+          "id": "body"
+        },
+        {
+          "component": "Text",
+          "id": "title",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "component": "Text",
+          "id": "task",
+          "text": {
+            "@path": "/task"
+          }
+        },
+        {
+          "component": "Text",
+          "id": "state",
+          "text": {
+            "@path": "/state"
+          }
+        },
+        {
+          "catalogId": "https://yakov.khalinsky.com/s2ui/catalogs/beth-observability/v1/catalog.json",
+          "component": "StatusTimeline",
+          "data": {
+            "@path": "/statusTimeline"
+          },
+          "id": "status_timeline"
+        },
+        {
+          "catalogId": "https://yakov.khalinsky.com/s2ui/catalogs/beth-observability/v1/catalog.json",
+          "component": "Sparkline",
+          "data": {
+            "@path": "/sparkline"
+          },
+          "id": "token_sparkline"
+        }
+      ],
+      "dataModel": {
+        "sparkline": {
+          "label": "Token rate: last 5 samples, accumulated this session by the consumer from successive digests (a RunDigest is a snapshot and carries no series); peak 6,600 tokens/min at 00:08.",
+          "points": [
+            {
+              "t": "2026-12-07T00:02:00.000Z",
+              "v": 4200
+            },
+            {
+              "t": "2026-12-07T00:04:00.000Z",
+              "v": 6100
+            },
+            {
+              "t": "2026-12-07T00:06:00.000Z",
+              "v": 5800
+            },
+            {
+              "t": "2026-12-07T00:08:00.000Z",
+              "v": 6600
+            },
+            {
+              "t": "2026-12-07T00:10:00.000Z",
+              "v": 5900
+            }
+          ],
+          "unit": "tokens/min"
+        },
+        "state": "State: running",
+        "statusTimeline": {
+          "items": [
+            {
+              "label": "W1 · Scope the change",
+              "state": "verified"
+            },
+            {
+              "label": "W2 · Build the change",
+              "state": "verified"
+            },
+            {
+              "current": true,
+              "label": "W3 · Write the tests",
+              "state": "in_progress"
+            },
+            {
+              "label": "W4 · Verify against the criteria",
+              "state": "planned"
+            },
+            {
+              "label": "W5 · Merge and record the outcome",
+              "state": "planned"
+            }
+          ]
+        },
+        "task": "Synthetic digest for the StatusTimeline and Sparkline fixture pair; not a real run.",
+        "title": "Run run_observability_fixture_0001"
+      },
+      "surfaceId": "run_run_observability_fixture_0001"
+    },
+    "version": "1.0"
+  }
+]

@@ -1,0 +1,114 @@
+[
+  {
+    "createSurface": {
+      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+      "components": [
+        {
+          "child": "body",
+          "component": "Card",
+          "id": "root"
+        },
+        {
+          "children": [
+            "title",
+            "run_table",
+            "progress",
+            "cost_meter"
+          ],
+          "component": "Column",
+          "id": "body"
+        },
+        {
+          "component": "Text",
+          "id": "title",
+          "text": {
+            "@path": "/title"
+          }
+        },
+        {
+          "catalogId": "https://yakov.khalinsky.com/s2ui/catalogs/beth-observability/v1/catalog.json",
+          "columns": {
+            "@path": "/runTable/columns"
+          },
+          "component": "RunTable",
+          "id": "run_table",
+          "rows": {
+            "@path": "/runTable/rows"
+          }
+        },
+        {
+          "catalogId": "https://yakov.khalinsky.com/s2ui/catalogs/beth-observability/v1/catalog.json",
+          "component": "Progress",
+          "data": {
+            "@path": "/progress"
+          },
+          "id": "progress"
+        },
+        {
+          "catalogId": "https://yakov.khalinsky.com/s2ui/catalogs/beth-observability/v1/catalog.json",
+          "component": "Meter",
+          "data": {
+            "@path": "/meter"
+          },
+          "id": "cost_meter"
+        }
+      ],
+      "dataModel": {
+        "meter": {
+          "label": "Cost",
+          "money": {
+            "currency": "USD",
+            "units": 1.25
+          }
+        },
+        "progress": {
+          "done": 3,
+          "failed": 1,
+          "label": "Work units: 3 of 4 done, 1 failed",
+          "total": 4
+        },
+        "runTable": {
+          "columns": [
+            {
+              "key": "run",
+              "label": "Run"
+            },
+            {
+              "key": "state",
+              "label": "State"
+            },
+            {
+              "key": "progress",
+              "label": "Work units"
+            },
+            {
+              "key": "elapsed",
+              "label": "Elapsed"
+            },
+            {
+              "key": "verdict",
+              "label": "Verdict"
+            }
+          ],
+          "rows": [
+            {
+              "attentionCount": 0,
+              "elapsedSec": 754,
+              "runId": "run_cost_fixture_0001",
+              "stageLabel": "Stage 4 of 4 (verify)",
+              "state": "done",
+              "task": "Synthetic digest exercising the cost fields of RunDigest v1 and v1.1; not a real run.",
+              "verdictOutcome": "fail",
+              "watchUrl": "https://example.invalid/watch?run=run_cost_fixture_0001",
+              "workUnitsDone": 3,
+              "workUnitsTotal": 4
+            }
+          ]
+        },
+        "title": "Runs"
+      },
+      "surfaceId": "portfolio"
+    },
+    "version": "1.0"
+  }
+]

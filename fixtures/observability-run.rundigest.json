@@ -1,0 +1,73 @@
+{
+  "agents": [
+    {
+      "name": "supervisor",
+      "role": "supervisor",
+      "state": "working"
+    },
+    {
+      "currentWorkUnitId": "W3",
+      "name": "builder",
+      "role": "builder",
+      "state": "working"
+    }
+  ],
+  "attention": [],
+  "digestVersion": "1.1",
+  "elapsedSec": 600,
+  "links": {
+    "watchUrl": "https://example.invalid/watch?run=run_observability_fixture_0001"
+  },
+  "runId": "run_observability_fixture_0001",
+  "seq": 37,
+  "stage": {
+    "count": 4,
+    "index": 1,
+    "name": "act",
+    "role": "builder"
+  },
+  "startedAt": "2026-12-07T00:00:00.000Z",
+  "state": "running",
+  "subject": "Conformance fixture (synthetic): the observability run-detail surface",
+  "supervisorId": "supervisor",
+  "taskSummary": "Synthetic digest for the StatusTimeline and Sparkline fixture pair; not a real run.",
+  "tokens": {
+    "input": 48000,
+    "output": 9600
+  },
+  "updatedAt": "2026-12-07T00:10:00.000Z",
+  "workUnits": {
+    "done": 2,
+    "failed": 0,
+    "items": [
+      {
+        "id": "W1",
+        "state": "verified",
+        "title": "Scope the change",
+        "verdict": "pass"
+      },
+      {
+        "id": "W2",
+        "state": "verified",
+        "title": "Build the change",
+        "verdict": "pass"
+      },
+      {
+        "id": "W3",
+        "state": "in_progress",
+        "title": "Write the tests"
+      },
+      {
+        "id": "W4",
+        "state": "planned",
+        "title": "Verify against the criteria"
+      },
+      {
+        "id": "W5",
+        "state": "planned",
+        "title": "Merge and record the outcome"
+      }
+    ],
+    "total": 5
+  }
+}

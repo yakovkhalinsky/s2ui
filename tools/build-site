@@ -3,8 +3,9 @@
 
 site/ is the static site served at https://yakov.khalinsky.com/s2ui/.
 site/index.html is hand-written and kept; everything under
-site/schema/, site/examples/ and site/spec/ is copied from the
-canonical files, and site/spec.html is rendered from spec/S2UI-1.md
+site/schema/, site/examples/, site/spec/ and site/catalogs/ is
+copied from the canonical files, and site/spec.html is
+rendered from spec/S2UI-1.md
 by the small Markdown converter below (headings, paragraphs, lists,
 tables, fenced code, inline code/bold/italic/links — the subset the
 spec uses). Run after editing any canonical file:
@@ -129,7 +130,7 @@ def md_to_html(md: str) -> str:
 
 
 def main() -> int:
-    for sub in ("schema", "examples", "spec"):
+    for sub in ("schema", "examples", "spec", "catalogs"):
         dst = SITE / sub
         if dst.exists():
             shutil.rmtree(dst)

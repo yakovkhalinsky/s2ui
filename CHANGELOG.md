@@ -6,6 +6,52 @@ implementation; the line will not be called 1.0 until a second,
 independent implementation exists. Published schema files do not
 change in place — a change is a new version beside the old one.
 
+## 0.3.0 — 2026-12-07
+
+Two new parts, both DRAFT: their files ship in this package
+before any implementation uses them, and the spec says so.
+
+- **The Beth observability catalog v1** (spec §5A). A second
+  catalogue alongside the Beth catalog of §5, holding five
+  display-only components the A2UI Basic Catalog lacks:
+  `Progress`, `RunTable`, `Meter`, `StatusTimeline`,
+  `Sparkline`. Ships as
+  `catalogs/beth-observability/v1/catalog.json` (catalogId
+  `https://yakov.khalinsky.com/s2ui/catalogs/beth-observability/v1/catalog.json`),
+  with the component data shapes pinned by
+  `schema/beth-observability-catalog-v1-draft.schema.json`.
+  Basic remains the default catalogue; observability surfaces
+  are composed only for hosts that declare the new one, each
+  observability component attributed to its catalogId, and
+  every visual carries a text equivalent. Cost in a `Meter`
+  is money — `{units, currency}` — never a bare number.
+- **RunDigest v1.1** (spec §4.4).
+  `schema/run-digest-v1.1.schema.json` is a new schema beside
+  v1 — **the v1 schema is unchanged** — whose `digestVersion`
+  is `"1.1"` and whose `tokens` gains the structured `cost`
+  field (`{units, currency}`, ISO 4217). `tokens.costUsd` is
+  **deprecated from v1.1 onward**: still valid in the v1.1
+  schema, not emitted by v1.1 producers, still accepted by
+  consumers; if both fields are present they must agree. One
+  currency per digest; currency is producer-asserted.
+- **Conformance fixtures.** A new `fixtures/` directory
+  (checked by `tools/validate`, not published as examples):
+  synthetic digests exercising the cost fields — v1 with
+  `costUsd`, v1.1 with `cost`, v1.1 with both (consistent),
+  v1.1 with no cost, and a negative fixture with both fields
+  disagreeing, which the validator must reject — plus a
+  digest→surface pair whose portfolio surface uses `Progress`,
+  `RunTable` and a money `Meter`, validated against the
+  observability catalog schema. The validator's hand-rolled
+  subset grew `pattern`, `anyOf` and local `$ref` support to
+  check them; its default run now covers `examples/`,
+  `fixtures/` and `catalogs/`.
+- **Site tooling.** `tools/build-site` now also publishes
+  `catalogs/`, so the observability catalogId resolves.
+
+No implemented contract changes: RunDigest v1, the surface
+composer and the command set are exactly as in 0.2.0.
+
 ## 0.2.0 — 2026-11-23
 
 - **A real waiting-run example.** `examples/waiting-approval.rundigest.json`

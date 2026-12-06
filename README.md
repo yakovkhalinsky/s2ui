@@ -1,7 +1,7 @@
 # S2UI — Supervisor-to-UI
 
-**Status: public DRAFT, release 0.2.0 (23 Nov 2026).** The protocol
-line is **S2UI/1**; the repository releases are numbered 0.1.x until
+**Status: public DRAFT, release 0.3.0 (7 Dec 2026).** The protocol
+line is **S2UI/1**; the repository releases are numbered 0.x until
 a second, independent implementation exists.
 
 - Site: https://yakov.khalinsky.com/s2ui/
@@ -22,8 +22,13 @@ One honest summary of what exists: **RunDigest v1 is running
 code**, and **the surface composer is running code** (the
 reference supervisor's state-reporting MCP tools return
 deterministically composed A2UI surfaces beside the digest).
-The catalogue *file* and the command set are **specified here as
-drafts** and are not implemented yet. The spec says which is
+The Beth catalogue *file* and the command set are **specified here as
+drafts** and are not implemented yet. Release 0.3.0 adds two
+more drafts whose files ship before any implementation uses
+them: **RunDigest v1.1** (a structured cost field; the reference
+implementation still emits v1) and the **Beth observability
+catalogue** (five display-only components — Progress, RunTable,
+Meter, StatusTimeline, Sparkline — spec §5A). The spec says which is
 which, everywhere it matters. There is today exactly one producer
 and no built consumer; the status table in spec §2 is the truth,
 not the marketing.
@@ -52,8 +57,11 @@ not the marketing.
    ```bash
    node tools/validate
    ```
-   Expect 6 PASS lines. Then break a copy of a digest (change its
-   `state`) and watch it fail with the exact reasons.
+   Expect a PASS line for every example, fixture and catalogue
+   file — including one fixture that PASSes by being *rejected*
+   (a RunDigest v1.1 whose two cost fields disagree). Then break
+   a copy of a digest (change its `state`) and watch it fail
+   with the exact reasons.
 4. **Skim the spec** (5 min) — `spec/S2UI-1.md`, especially §4
    (RunDigest rules and the field mapping), §7 (surface
    lifecycle) and §9 (commands and authorisation).
@@ -72,9 +80,16 @@ s2ui/
     S2UI-1.md          the spec (original prose, RFC 2119 keywords)
   schema/
     run-digest-v1.schema.json        the public core contract
+    run-digest-v1.1.schema.json      v1.1: structured cost field (DRAFT adoption)
     s2ui-surface-v1-draft.schema.json    DRAFT
     beth-catalog-v1-draft.schema.json    DRAFT
+    beth-observability-catalog-v1-draft.schema.json   DRAFT: observability data shapes
     s2ui-command-v1-draft.schema.json    DRAFT
+  catalogs/
+    beth-observability/v1/catalog.json   DRAFT observability catalogue (spec §5A)
+  fixtures/
+    cost-*.rundigest.json            synthetic conformance fixtures for the cost fields
+    observability-portfolio.observability.surface.json   digest→surface pair using observability components
   examples/
     dogfood-persistence.rundigest.json   real run (reference supervisor on itself)
     dogfood-persistence.surface.json     real composer output, paired

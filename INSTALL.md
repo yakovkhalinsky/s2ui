@@ -97,7 +97,10 @@ You render surfaces for a human.
 
 - Support **A2UI 1.0** and the Beth catalogue id
   (`beth-v1-draft` in this package). Surfaces use Basic Catalog
-  components only; durations are text.
+  components only; durations are text. A host MAY also declare
+  the Beth observability catalogue (spec §5A, DRAFT in release
+  0.3.0) and render its five components; hosts that do not
+  declare it keep receiving Basic surfaces, unaffected.
 - Treat digests as the state: rebuild surfaces from digests alone
   on reconnect (snapshot-replay, spec §7). Never require an event
   replay to render correctly.

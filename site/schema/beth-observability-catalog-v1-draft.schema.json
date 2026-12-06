@@ -1,0 +1,309 @@
+{
+  "$id": "https://yakov.khalinsky.com/s2ui/schema/beth-observability-catalog-v1-draft.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "meter": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "max": {
+              "type": "number"
+            },
+            "unit": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "value",
+            "unit",
+            "label"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "max": {
+              "$ref": "#/definitions/money"
+            },
+            "money": {
+              "$ref": "#/definitions/money"
+            }
+          },
+          "required": [
+            "money",
+            "label"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "A measured quantity with a label. Two forms, exactly one of which a meter instance uses: a plain value in a named unit (value/unit), or money (money). max is an optional ceiling; without one the renderer shows the value and no fill. A cost ceiling is a money object and must match the meter's currency to be rendered as a fill."
+    },
+    "money": {
+      "additionalProperties": false,
+      "description": "An amount of money: units (a plain number, in major units of the currency) and currency (an ISO 4217 code). A renderer formats from the pair and MUST NOT assume a currency the data does not carry.",
+      "properties": {
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "type": "string"
+        },
+        "units": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "units",
+        "currency"
+      ],
+      "type": "object"
+    },
+    "progress": {
+      "additionalProperties": false,
+      "description": "Work-unit progress. The renderer computes the fraction from done/total; failed is a distinct segment, not folded into done. total 0 is the empty state, never a 0% bar. label is the text equivalent of the visual.",
+      "properties": {
+        "done": {
+          "type": "integer"
+        },
+        "failed": {
+          "type": "integer"
+        },
+        "label": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "total": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "done",
+        "total",
+        "failed",
+        "label"
+      ],
+      "type": "object"
+    },
+    "runTable": {
+      "additionalProperties": false,
+      "description": "A portfolio of runs as a real table. Columns are fixed by the surface template; rows are data. Sorting is client-local only; row selection is navigation to the run's watchUrl or run surface, not an S2UI command.",
+      "properties": {
+        "columns": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "format": {
+                "type": "string"
+              },
+              "key": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "label": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "label"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/definitions/runTableRow"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "columns",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "runTableRow": {
+      "additionalProperties": false,
+      "description": "One run as a table row, composed from one RunDigest by the same code that composes the label/detail strings of the Basic portfolio surface — two renderings of the same values, never two data sources.",
+      "properties": {
+        "attentionCount": {
+          "type": "integer"
+        },
+        "elapsedSec": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "runId": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "stageLabel": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "running",
+            "waiting_human",
+            "verifying",
+            "finalizing",
+            "interrupted",
+            "done",
+            "failed",
+            "stopped"
+          ],
+          "type": "string"
+        },
+        "task": {
+          "type": "string"
+        },
+        "verdictOutcome": {
+          "enum": [
+            "pass",
+            "fail",
+            "blocked",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "watchUrl": {
+          "type": "string"
+        },
+        "workUnitsDone": {
+          "type": "integer"
+        },
+        "workUnitsTotal": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "runId",
+        "task",
+        "state"
+      ],
+      "type": "object"
+    },
+    "sparkline": {
+      "additionalProperties": false,
+      "description": "A small series strip. The series is accumulated by the consumer from successive digests (a RunDigest is a snapshot and carries no series); label is the text summary and MUST carry the series window (for example 'last 120 samples, this session').",
+      "properties": {
+        "label": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "points": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "t": {
+                "format": "date-time",
+                "type": "string"
+              },
+              "v": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "t",
+              "v"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "unit": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "points",
+        "label",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "statusTimeline": {
+      "additionalProperties": false,
+      "description": "Ordered state items. In S2UI surfaces the items are a run's work units in order (the digest names only the current stage, so a stage timeline cannot be composed honestly from RunDigest v1 or v1.1); states are the work-unit states of the RunDigest schema.",
+      "properties": {
+        "items": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "current": {
+                "type": "boolean"
+              },
+              "label": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "state": {
+                "enum": [
+                  "planned",
+                  "in_progress",
+                  "built",
+                  "verified",
+                  "failed",
+                  "interrupted"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "label",
+              "state"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "items"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "DRAFT — the data-model shapes of the five components in the Beth observability catalog (spec/S2UI-1.md §5A): Progress, RunTable, Meter, StatusTimeline, Sparkline. A surface data model that uses observability components carries one section per component under the keys below (progress, runTable, meter, statusTimeline, sparkline); each section MUST validate against the matching definition. Other data-model sections are unconstrained by this schema. Cost is carried as money — {units, currency} — never as a bare number (spec §5A). The catalog document itself is catalogs/beth-observability/v1/catalog.json; it follows the catalog-document shape the Beth catalog v1 draft schema describes (an identifier, component names, templates, instructions).",
+  "properties": {
+    "meter": {
+      "$ref": "#/definitions/meter"
+    },
+    "progress": {
+      "$ref": "#/definitions/progress"
+    },
+    "runTable": {
+      "$ref": "#/definitions/runTable"
+    },
+    "sparkline": {
+      "$ref": "#/definitions/sparkline"
+    },
+    "statusTimeline": {
+      "$ref": "#/definitions/statusTimeline"
+    }
+  },
+  "title": "Beth Observability Catalog v1 — DRAFT",
+  "type": "object"
+}

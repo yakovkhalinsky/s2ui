@@ -1,14 +1,16 @@
 # S2UI/1 — Supervisor-to-UI
 
-**Status: public DRAFT, release 0.2.0 (23 Nov 2026).**
+**Status: public DRAFT, release 0.3.0 (7 Dec 2026).**
 This document is an original specification draft, published at
 https://yakov.khalinsky.com/s2ui/ with its source in the public
 `s2ui` repository. Implementation status is stated honestly in
 §2: parts of S2UI/1 are running code (RunDigest v1 and the
 surface composer, in the reference supervisor; the command
 tools and the Beth layer above it, in the reference Beth
-service) and one part is still design only (the catalogue
-file).
+service) and parts are still design only (the Beth catalogue
+file; and, new in release 0.3.0, RunDigest v1.1 and the Beth
+observability catalogue, whose files ship in this package
+before any implementation uses them).
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be
 read as in RFC 2119.
@@ -60,9 +62,11 @@ S2UI/1 bundles four versioned parts:
 | 2 | Beth catalog v1 | `schema/beth-catalog-v1-draft.schema.json` | **DRAFT.** Defined in prose in the reference implementation's decision record; no catalogue file ships yet. The reference composer uses Basic Catalog components only (Text, Card, Column, List). |
 | 3 | Command set | `schema/s2ui-command-v1-draft.schema.json` | **Implemented; envelope DRAFT.** The commands ship in the reference Beth layer as app-only MCP tools (plus model-visible `start_run`) over an audited command layer: per-run authorisation, a fresh-state check before acting, idempotency keys, an append-only audit log. The envelope schema remains draft. |
 | 4 | Surface lifecycle rules | `schema/s2ui-surface-v1-draft.schema.json` + §7–§8 | **Implemented in the reference supervisor.** Its state-reporting MCP tools return deterministically composed surfaces beside the digest. The surface *examples* in this package are real composer output (release 0.1.1; in 0.1.0 they were 0.9.1-style draft compositions — see the changelog). |
+| 5 | RunDigest v1.1 | `schema/run-digest-v1.1.schema.json` | **DRAFT.** A new schema beside v1 (the v1 schema is unchanged), adding the structured `tokens.cost` field and deprecating `tokens.costUsd` (§4.4). The reference implementation emits v1 today; its adoption of v1.1 is recorded when it lands, as v1's adoption was in §4.3. |
+| 6 | Beth observability catalog v1 | `catalogs/beth-observability/v1/catalog.json` + `schema/beth-observability-catalog-v1-draft.schema.json` | **DRAFT.** The catalogue file and the data-shape schema ship in this package (release 0.3.0). No composer or renderer in the reference implementation uses them yet. |
 
-Anything in this spec that describes part 2 describes the
-**design contract**, not running behaviour. Conforming
+Anything in this spec that describes parts 2, 5 or 6 describes
+the **design contract**, not running behaviour. Conforming
 implementations MUST NOT claim those parts are live in the
 reference implementation until they are. Part 4's composer is
 live in the reference supervisor; whether any given *host*
@@ -97,8 +101,10 @@ renders its surfaces is host-dependent (see §8).
 A RunDigest is a **snapshot of one supervised run**, folded from
 the run's record and events. It is not a delta.
 
-- A producer MUST emit digests that validate against
-  `run-digest-v1.schema.json`.
+- A producer MUST emit digests that validate against the
+  RunDigest schema of their `digestVersion`:
+  `run-digest-v1.schema.json` for `"1"`,
+  `run-digest-v1.1.schema.json` for `"1.1"` (§4.4).
 - A consumer MUST replace the previous digest for a run with each
   new digest for that run. Consumers MUST NOT merge digests.
 - `seq` is the number of the last event folded into the digest and
@@ -115,7 +121,8 @@ the run's record and events. It is not a delta.
 - `verdict` is absent until a verdict has been posted. `tokens`
   is absent when no usage was reported; `tokens.costUsd` is
   present only when a provider reported a non-zero cost — a
-  consumer MUST NOT render an absent cost as $0.
+  consumer MUST NOT render an absent cost as $0. (v1.1 carries
+  the cost as `tokens.cost` instead; see §4.4.)
 - Required top-level fields — the minimal core set is
   `digestVersion`, `runId`, `supervisorId`, `state`, `startedAt`,
   `updatedAt` and `seq`; everything else in the schema is
@@ -191,6 +198,56 @@ output in public-core names; output produced before the
 adoption commit uses the right-hand names. Producers
 implementing S2UI from this spec MUST emit the public names.
 
+### 4.4 RunDigest v1.1 (a new version beside v1)
+
+RunDigest v1.1 is defined by
+`schema/run-digest-v1.1.schema.json`, published beside the v1
+schema, which is **unchanged** (§10: a published schema MUST
+NOT change in place). A v1.1 digest carries
+`digestVersion: "1.1"`. The version marker matters: the v1
+schema's `tokens` object admits no additional properties, so a
+strict v1 consumer would reject a digest carrying the v1.1
+field. v1.1 differs from v1 in one place only:
+
+- **`tokens.cost`** — the cost of the run as money:
+  `{units, currency}`, where `units` is a plain number in
+  major units of the currency and `currency` is an ISO 4217
+  code. Cost is carried in units and currency, never as a
+  bare number whose currency a consumer must guess.
+- **Presence:** `cost` is present only when a provider
+  reported a non-zero cost, exactly as `costUsd` in v1. A
+  consumer MUST NOT render an absent `cost` as zero in any
+  currency.
+- **`tokens.costUsd` is deprecated from v1.1 onward.** It
+  stays in the v1.1 schema and remains valid, so
+  transition-era digests do not break; v1.1 producers MUST
+  NOT emit it, and consumers MUST still accept it. In v1
+  digests it remains the ordinary cost field — v1 is
+  immutable and its digests are valid forever.
+- **Both present, they MUST agree:** if a v1.1 digest carries
+  both `cost` and `costUsd`, then `cost.currency` is `"USD"`
+  and `cost.units` equals `costUsd`. A digest where they
+  disagree is invalid.
+- **Currency is producer-asserted.** The currency is whatever
+  the provider's cost report is denominated in; the producer
+  states it and the consumer never guesses it. (In the
+  reference implementation the folded provider totals are
+  USD-denominated, so its assertion is `"USD"`; the events it
+  folds carry no currency field, and the assertion is a
+  producer convention, recorded with its other mapping
+  notes.)
+- **One currency per digest.** The single `cost` total
+  assumes every folded cost shares a currency. A producer
+  whose events mix currencies MUST NOT sum across them: it
+  omits `cost` (and MAY record per-currency totals under
+  `extensions`, keyed by its profile name). For the same
+  reason, a consumer MUST NOT sum costs across digests
+  without grouping by currency first.
+
+Consumers MUST accept both versions: prefer `cost`; when only
+`costUsd` is present (any v1 digest, and transition-era v1.1
+digests), map it to `{units: costUsd, currency: "USD"}`.
+
 ---
 
 ## 5. The Beth catalog v1 (DRAFT)
@@ -215,6 +272,64 @@ For v1:
   their `catalogId` — that is what the reference composer emits
   today. Adopting a future Beth `catalogId` is a one-constant
   change in a composer, not a protocol change.
+
+---
+
+## 5A. The Beth observability catalog v1 (DRAFT)
+
+A second catalogue, alongside the Beth catalog of §5: the
+**observability catalog**,
+`catalogId`
+`https://yakov.khalinsky.com/s2ui/catalogs/beth-observability/v1/catalog.json`,
+shipped in this package at
+`catalogs/beth-observability/v1/catalog.json`. It holds the
+components the A2UI Basic Catalog lacks — no table, chart,
+progress or timeline exists in Basic — for surfaces whose job
+is to show the state of runs at a glance. Its component data
+shapes are pinned by
+`schema/beth-observability-catalog-v1-draft.schema.json`.
+
+The five components, all **display-only** (the command set of
+§9 is unchanged; none of them carries an action):
+
+| Component | Data it renders |
+|-----------|-----------------|
+| `Progress` | `{done, total, failed, label}` — work-unit progress. The renderer computes the fraction; `failed` is a distinct segment, never folded into done; `total: 0` is the empty state, never a 0% bar. |
+| `RunTable` | `{columns, rows}` — runs as a real table, rows composed from RunDigests in the structured row shape the catalog schema defines. Sorting is client-local only; row selection is navigation to the run's `watchUrl` or run surface, not a command. |
+| `Meter` | A measured quantity: `{value, unit, label, max?}`, or money: `{money: {units, currency}, label, max?}`. The two forms are mutually exclusive. Without a `max` ceiling the renderer shows the value and **no fill** — a bar against an invented ceiling would be a fabricated claim. A cost ceiling is a money object and MUST match the meter's currency to be rendered as a fill. |
+| `StatusTimeline` | `{items: [{label, state, current?}]}` in order. In S2UI surfaces the items are a run's **work units** in order: the digest names only the current stage, so a stage timeline cannot be composed honestly from a RunDigest. States are the work-unit states of the RunDigest schema. |
+| `Sparkline` | `{points: [{t, v}], label, unit}` — a small series strip. A RunDigest is a snapshot and carries no series; the series is accumulated by the consumer from successive digests, and `label` is its text summary and MUST state the window the series covers. |
+
+Rules for surfaces using this catalogue:
+
+- **Basic remains the default.** A surface uses observability
+  components only when it is composed for a host that declares
+  this catalogue. Composition is per target host (as dialects
+  are, §10): the same digests in, a different surface variant
+  out. A surface MUST NOT dual-emit — no observability
+  component paired with a Basic fallback twin inside one
+  surface.
+- **Catalogue attribution.** Each observability component in a
+  surface carries this catalogue's `catalogId` (A2UI 1.0
+  multi-catalogue attribution), so a renderer can tell which
+  catalogue a component name belongs to — the guard against a
+  future Basic component of the same name with different
+  semantics.
+- **Text equivalence.** Every visual component MUST have a
+  text equivalent in its data that a Basic-only host or a
+  screen reader can use: `Progress` carries its `label`,
+  `RunTable` is a real table, `Sparkline` carries its summary
+  `label`. Colour MUST NOT be the sole carrier of state.
+- **The host owns styling.** The catalogue defines semantics
+  and data shapes only; no theming travels in the payload
+  (A2UI 1.0 removed payload theming). What a `Progress` looks
+  like is the rendering host's design system, not this
+  specification's business.
+- **Cost is money.** A `Meter` for cost uses the money form,
+  `{units, currency}` (§4.4): the renderer formats from the
+  pair, MUST NOT assume a currency the data does not carry,
+  and a cost meter with no money object is not emitted at
+  all. An absent cost renders as absent, never as zero.
 
 ---
 
@@ -364,9 +479,11 @@ defined by `s2ui-command-v1-draft.schema.json`.
 
 An implementation is S2UI-conforming for a part when:
 
-- **Producer (RunDigest):** its digests validate against
-  `run-digest-v1.schema.json` for every run shape it can produce,
-  including a run waiting on a human and a failed run.
+- **Producer (RunDigest):** its digests validate against the
+  RunDigest schema of their `digestVersion` for every run
+  shape it can produce, including a run waiting on a human and
+  a failed run; a v1.1 digest carrying both `cost` and
+  `costUsd` has them agree (§4.4).
 - **Composer (surfaces, DRAFT):** the same digests produce the
   same surfaces on repeat composition, and a rebuild from
   digests alone reproduces the live surfaces (snapshot-replay).
@@ -400,5 +517,7 @@ day replaced the draft surface examples with real composer
 output in the A2UI 1.0 envelope form, 0.1.2 recorded the
 reference implementation's adoption of the public core (§4.3),
 and 0.1.3 removed references to that private implementation by
-name throughout the package. No text is adapted from A2UI's
+name throughout the package; release 0.3.0 (7 Dec 2026) added
+RunDigest v1.1 (§4.4) and the Beth observability catalogue
+(§5A). No text is adapted from A2UI's
 documents.
